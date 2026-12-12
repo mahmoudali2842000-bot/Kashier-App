@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حسابات الكاشير</title>
+<meta name="theme-color" content="#087f5b">
+<meta name="description" content="تطبيق حسابات وتقفيل وردية الكاشير بالعربي">
+<link rel="manifest" href="./manifest.webmanifest">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+<meta name="claude:search" content="أداة حسابات للكاشير بالعربي: رقم السيستم، الفلوس في الدرج، فودافون كاش بكذا رقم بيتجمعوا لوحدهم، والانستا باي في الآخر، وركن لعدّ الفلوس بالفئات، وشريط ثابت تحت بالمجموع النهائي مع مقارنة بالسيستم. شبيهة بحاسبة تقفيل الوردية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f6f3;--card:#ffffff;--ink:#172b23;--mute:#687a70;
+  --green:#087f5b;--green2:#12a477;--red:#c0394b;--amber:#b7791f;
+  --line:#dce8e0;--field:#f7faf8;--soft:#e7f5ee;--shadow:0 8px 24px rgba(24,66,47,.07);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#101a16;--card:#1a2922;--ink:#edf7f0;--mute:#a5b8ac;
+  --green:#35c58b;--green2:#1fa978;--red:#ff7180;--amber:#f4c15d;
+  --line:#30463a;--field:#14221b;--soft:#203c2e;--shadow:0 8px 24px rgba(0,0,0,.18)
+}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]){color-scheme:dark;--bg:#101a16;--card:#1a2922;--ink:#edf7f0;--mute:#a5b8ac;--green:#35c58b;--green2:#1fa978;--red:#ff7180;--amber:#f4c15d;--line:#30463a;--field:#14221b;--soft:#203c2e;--shadow:0 8px 24px rgba(0,0,0,.18)}
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:520px;margin:0 auto;padding:18px 14px 150px}
+h1{font-size:26px;text-align:center;margin:8px 0 6px;letter-spacing:-.4px}
+h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.clock{text-align:center;color:var(--mute);margin:0 0 18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:9px;margin:9px 0}
+.row label{flex:1;font-weight:600}
+input{font:inherit;width:132px;min-width:0;padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);text-align:center;outline:none;transition:border .15s,box-shadow .15s}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 15%,transparent)}
+input.wide{flex:1;width:auto;text-align:right}
+.sum{min-width:72px;text-align:left;color:var(--green);font-variant-numeric:tabular-nums}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:13px;margin:12px 0 2px;text-align:center}
+.box span{display:block;color:var(--mute);font-size:14px}
+.box b{display:block;font-size:29px;color:var(--green);font-variant-numeric:tabular-nums}
+.result{text-align:center;border-radius:20px;padding:17px;margin:14px 0;border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-weight:800}
+.result .n{font-size:38px;display:block;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+.ok{color:var(--green);border-color:var(--green);background:var(--soft)}
+.plus{color:var(--amber);border-color:var(--amber)}
+.minus{color:var(--red);border-color:var(--red)}
+.tot{display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+button{font:inherit;font-weight:750;border:0;border-radius:13px;padding:12px 16px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;cursor:pointer;box-shadow:0 5px 12px color-mix(in srgb,var(--green) 18%,transparent);transition:transform .12s,filter .12s}
+button:active{transform:scale(.98);filter:brightness(.96)}
+button.alt{background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+button.red{background:var(--red);box-shadow:none}
+.muted{color:var(--mute);font-size:13px;text-align:center}
+.day{border-bottom:1px solid var(--line);padding:12px 0}
+.day:last-child{border-bottom:0}
+.day b{display:block;margin-bottom:6px}
+.day .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);padding:2px 0}
+.day .st{font-weight:800;color:var(--ink)}
+.hidden{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:11px 14px calc(11px + env(safe-area-inset-bottom,0px));text-align:center;z-index:5;display:flex;gap:10px;align-items:stretch;box-shadow:0 -6px 22px rgba(20,55,38,.06)}
+#bar .bm,#bar .bi{flex:1;min-width:0}
+#bar .bi{border-inline-start:1px dashed var(--line);padding-inline-start:10px}
+#bar small{display:block;color:var(--mute);font-size:12px}
+#bar b{font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+#den .row{padding:2px 0}
+#den .row label{font-weight:650}
+#explain p{background:var(--field);border-radius:10px;padding:9px 11px}
+.topline{display:flex;justify-content:center;align-items:center;gap:8px}
+.theme-btn{position:absolute;top:14px;left:14px;padding:8px 11px;border-radius:12px;font-size:13px}
+@media(min-width:520px){main{padding-top:24px}}
+</style>
+</head>
+<body>
+<button class="alt theme-btn" id="themeToggle" type="button" aria-label="تغيير المظهر">🌙 المظهر</button>
+<main>
+<h1>💰 حسابات الكاشير</h1>
+<div class="clock" id="clock"></div>
+
+<div class="result" id="res"><span id="resT">اكتب الأرقام تحت</span><span class="n" id="resN">—</span></div>
+
+<div class="card">
+  <h2>1) الفلوس في السيستم</h2>
+  <div class="row"><label>الرقم اللي في السيستم</label><input id="sys" inputmode="decimal" placeholder="0"></div>
+</div>
+
+<div class="card">
+  <h2>2) الفلوس في الدرج</h2>
+  <div class="row"><label>الدرج</label><input id="d" inputmode="decimal" placeholder="0"></div>
+</div>
+
+<div class="card">
+  <h2>3) فودافون كاش</h2>
+  <p class="muted" style="text-align:right;margin:0">اكتب كذا رقم وسيب مسافة بينهم</p>
+  <div class="row"><input id="v" class="wide" placeholder="مثال: 100 250 300"><b class="sum" id="vsum">0</b></div>
+  <div class="box"><span>الدرج + فودافون كاش</span><b id="dv">0</b></div>
+</div>
+
+<div class="card">
+  <h2>4) انستا باي / الحساب البنكي</h2>
+  <div class="row"><input id="i" class="wide" placeholder="مثال: 100 250 300"><b class="sum" id="isum">0</b></div>
+</div>
+
+<div class="card">
+  <h2>💵 ركن عدّ الفلوس</h2>
+  <div id="den"></div>
+  <div class="tot"><span>المجموع</span><span id="denTot">0</span></div>
+  <button class="alt" id="toDrawer" style="width:100%;margin-top:10px">انقل المجموع لخانة الدرج</button>
+</div>
+
+<div class="card">
+  <h2>الحساب بالأرقام</h2>
+  <div id="explain">اكتب الأرقام فوق وهيظهر الشرح هنا.</div>
+</div>
+
+<button id="save" style="width:100%">💾 احفظ حساب اليوم</button>
+<p class="muted" id="saveMsg"></p>
+
+<div class="card">
+  <h2>📅 الأيام اللي فاتت</h2>
+  <div id="hist"><p class="muted">لسه مفيش أيام محفوظة.</p></div>
+</div>
+
+<button class="alt" id="clear" style="width:100%">يوم جديد (مسح أرقام اليوم بس)</button>
+<div class="card hidden" id="sure" style="margin-top:12px;text-align:center">
+  <p>متأكد إنك عايز تمسح كل أرقام اليوم؟</p>
+  <button class="red" id="yes">أيوه امسح</button> <button class="alt" id="no">لأ</button>
+</div>
+<p class="muted">الأرقام بتتحفظ على موبايلك تلقائيًا.</p>
+</main>
+
+<div id="bar"><div class="bm"><small id="barS">الدرج + فودافون كاش</small><b id="barN">0</b></div><div class="bi"><small>انستا باي (لوحدها)</small><b id="barI">0</b></div></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var F=['sys','d','v','i'];
+  var S={sys:'',d:'',v:'',i:'',n:{}};
+  try{var raw=localStorage.getItem('kashir3');if(raw)S=JSON.parse(raw)}catch(e){}
+  S.n=S.n||{};
+
+  function save(){try{localStorage.setItem('kashir3',JSON.stringify(S))}catch(e){}}
+  function norm(x){return String(x).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+  function parts(x){return norm(x).split(/[\s+،]+/).map(parseFloat).filter(function(v){return !isNaN(v)})}
+  function num(x){return parts(x).reduce(function(a,b){return a+b},0)}
+  function fmt(x){return (Math.round(x*100)/100).toLocaleString('en-US')}
+  function show(x){var p=parts(x);return p.length>1?'('+p.map(fmt).join(' + ')+') = '+fmt(num(x)):fmt(num(x))}
+
+  F.forEach(function(k){
+    var el=$(k);el.value=S[k]||'';
+    el.addEventListener('input',function(){S[k]=el.value;calc()});
+  });
+
+  function calc(){
+    var dr=num(S.d),vo=num(S.v),ins=num(S.i);
+    var dv=dr+vo, all=dv+ins;
+    $('vsum').textContent=fmt(vo);
+    $('isum').textContent=fmt(ins);
+    $('dv').textContent=fmt(dv);
+    $('barS').textContent=fmt(dr)+' + '+fmt(vo);
+    $('barN').textContent='= '+fmt(dv);
+    $('barI').textContent=fmt(ins);
+
+    var r=$('res'),T=$('resT'),N=$('resN');
+    r.className='result';
+    var diff=Math.round((dv-num(S.sys))*100)/100;
+    if(!S.sys){T.textContent='اكتب رقم السيستم عشان نقارن';N.textContent=fmt(dv)}
+    else if(diff===0){r.classList.add('ok');T.textContent='✅ الحساب مظبوط';N.textContent=fmt(dv)}
+    else if(diff>0){r.classList.add('plus');T.textContent='زيادة عن السيستم';N.textContent='+'+fmt(diff)}
+    else{r.classList.add('minus');T.textContent='عجز (ناقص عن السيستم)';N.textContent=fmt(diff)}
+
+    var ex=$('explain');ex.innerHTML='';
+    function ln(t){var p=document.createElement('p');p.style.margin='8px 0';p.textContent=t;ex.appendChild(p)}
+    ln('➕ جمعت: الدرج '+fmt(dr)+' + فودافون كاش '+show(S.v)+' = '+fmt(dv));
+    if(S.sys){ln('🖥️ السيستم: '+fmt(num(S.sys))+'، والفرق: '+fmt(dv)+' − '+fmt(num(S.sys))+' = '+(diff>0?'+':'')+fmt(diff)+' ('+(diff===0?'مظبوط':diff>0?'زيادة':'عجز')+')')}
+    ln('🔚 الكل: '+fmt(dr)+' + '+fmt(vo)+' = '+fmt(dv));
+    ln('🧾 انستا باي لوحدها (مش مجموعة معاهم): '+show(S.i));
+    save();
+  }
+
+  var DEN=[200,100,50,20,10,5];
+  var dh=$('den');
+  DEN.forEach(function(d){
+    var r=document.createElement('div');r.className='row';
+    var l=document.createElement('label');l.textContent=d+' جنيه ×';
+    var inp=document.createElement('input');inp.setAttribute('inputmode','numeric');inp.placeholder='0';inp.style.width='100px';inp.value=S.n[d]||'';
+    inp.addEventListener('input',function(){S.n[d]=inp.value;denCalc()});
+    r.appendChild(l);r.appendChild(inp);dh.appendChild(r);
+  });
+  function denCalc(){var t=0;DEN.forEach(function(d){t+=num(S.n[d])*d});$('denTot').textContent=fmt(t);save();return t}
+  $('toDrawer').onclick=function(){var t=denCalc();S.d=String(t);$('d').value=S.d;calc()};
+
+  function tick(){
+    var n=new Date();
+    $('clock').textContent=n.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' — '+n.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+  }
+  tick();setInterval(tick,30000);
+  var themeBtn=$('themeToggle');
+  function applyTheme(t){document.documentElement.setAttribute('data-theme',t);themeBtn.textContent=t==='dark'?'☀️ فاتح':'🌙 داكن';try{localStorage.setItem('kashir_theme',t)}catch(e){}}
+  var savedTheme='light';try{savedTheme=localStorage.getItem('kashir_theme')||'light'}catch(e){}
+  applyTheme(savedTheme);
+  themeBtn.onclick=function(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
+
+  var H=[];
+  try{var hr=localStorage.getItem('kashir_hist');if(hr)H=JSON.parse(hr)}catch(e){}
+  function dayKey(t){var n=new Date(t);return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()}
+  function label(t){var n=new Date(t);return n.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})+' — '+n.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})}
+  function renderHist(){
+    var box=$('hist');box.innerHTML='';
+    if(!H.length){var e=document.createElement('p');e.className='muted';e.textContent='لسه مفيش أيام محفوظة.';box.appendChild(e);return}
+    H.forEach(function(r){
+      var d=document.createElement('div');d.className='day';
+      var t=document.createElement('b');t.textContent=label(r.t);d.appendChild(t);
+      function add(k,v){var l=document.createElement('div');l.className='ln';var a=document.createElement('span');a.textContent=k;var b=document.createElement('span');b.textContent=v;l.appendChild(a);l.appendChild(b);d.appendChild(l);return b}
+      add('السيستم',r.sys===null?'—':fmt(r.sys));
+      add('الدرج',fmt(r.d));
+      add('فودافون كاش',fmt(r.v));
+      add('الدرج + فودافون كاش',fmt(r.dv));
+      var st=add('النتيجة',r.diff===null?'—':(r.diff===0?'مظبوط ✅':(r.diff>0?'زيادة +'+fmt(r.diff):'عجز '+fmt(r.diff))));st.className='st';
+      add('انستا باي (لوحدها)',fmt(r.i));
+      box.appendChild(d);
+    });
+  }
+  $('save').onclick=function(){
+    var dr=num(S.d),vo=num(S.v),ins=num(S.i),dv=dr+vo;
+    var rec={t:Date.now(),sys:S.sys?num(S.sys):null,d:dr,v:vo,dv:dv,i:ins,diff:S.sys?Math.round((dv-num(S.sys))*100)/100:null};
+    var k=dayKey(rec.t),upd=false;
+    H=H.filter(function(r){if(dayKey(r.t)===k){upd=true;return false}return true});
+    H.unshift(rec);H=H.slice(0,30);
+    var ok=true;
+    try{localStorage.setItem('kashir_hist',JSON.stringify(H))}catch(e){ok=false}
+    renderHist();
+    $('saveMsg').textContent=ok?(upd?'✅ اتحدّث حساب النهارده':'✅ اتحفظ حساب النهارده'):'مقدرناش نحفظ على الموبايل.';
+  };
+  renderHist();
+
+  $('clear').onclick=function(){$('sure').classList.remove('hidden')};
+  $('no').onclick=function(){$('sure').classList.add('hidden')};
+  $('yes').onclick=function(){
+    S={sys:'',d:'',v:'',i:'',n:{}};save();
+    F.forEach(function(k){$(k).value=''});
+    document.querySelectorAll('#den input').forEach(function(e){e.value=''});
+    $('sure').classList.add('hidden');denCalc();calc();
+  };
+  denCalc();calc();
+})();
+</script>
+</body>
+</html>
